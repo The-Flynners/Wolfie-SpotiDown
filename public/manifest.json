@@ -1,0 +1,11 @@
+{
+  "name": "⌬ Wolfie-SpotiDown ⌬",
+  "short_name": "Wolfie-SpotiDown",
+  "description": "Download your favorite Spotify songs, albums, and playlists as MP3.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#fafafa",
+  "theme_color": "#1DB954",
+  "icons": []
+}

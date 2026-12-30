@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5, shrink-to-fit=no" />
+  <title>Spotify Downloader - ⌬ Wolfie-SpotiDown ⌬</title>
+  <meta name="description" content="Download Spotify songs, albums, and playlists to MP3 in seconds. Fast, clean, and ad-free." />
+  <meta name="theme-color" content="#1DB954" />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <header>
+    <nav class="navbar">
+      <div class="container">
+        <a class="navbar-brand" href="/" aria-label="Wolfie-SpotiDown">
+          ⌬ <span>WOLFIE</span>-SPOTIDOWN ⌬
+        </a>
+        <span class="nav-badge">Free • Ad-Free</span>
+      </div>
+    </nav>
+  </header>
+
+  <main class="main">
+    <section class="container">
+      <div class="sphead">
+        <h1 class="sphead-header">Spotify Downloader</h1>
+        <h2 class="sphead-h2">Spotify to MP3 Downloader - Free - All Devices</h2>
+
+        <div class="cndown">
+          <!-- Error / status alert box -->
+          <div class="alert alert-warning" id="alert" role="alert"></div>
+
+          <form autocomplete="off" id="spotifyForm" name="spotifyurl">
+            <input
+              class="form-control"
+              id="url"
+              name="url"
+              type="text"
+              placeholder="Paste Spotify URL (track, album, or playlist)"
+              aria-label="Paste Spotify URL"
+              required
+            />
+
+            <!-- Inline Paste Button -->
+            <span class="paste" id="pasteBtn" style="display:flex">
+              <span>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/>
+                  <rect x="8" y="2" width="8" height="4" rx="1" ry="1"/>
+                </svg>
+                Paste
+              </span>
+            </span>
+
+            <!-- Inline Clear Button -->
+            <span class="paste" id="clearBtn" style="display:none">
+              <span>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <line x1="18" y1="6" x2="6" y2="18"/>
+                  <line x1="6" y1="6" x2="18" y2="18"/>
+                </svg>
+                Clear
+              </span>
+            </span>
+
+            <!-- Primary Submit Button -->
+            <button class="btn-download" id="sendBtn" type="submit" aria-label="Download Spotify music">
+              <span class="mb-hidden">Download</span>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                <polyline points="7 10 12 15 17 10"/>
+                <line x1="12" y1="15" x2="12" y2="3"/>
+              </svg>
+            </button>
+
+            <!-- Loading Spinner Overlay -->
+            <div class="progress-dl" id="loadingOverlay" aria-hidden="true">
+              <div class="spinner-border" role="status"></div>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- Dynamic single track / album / playlist result container -->
+      <div id="download-section"></div>
+
+      <hr class="divider" />
+
+      <div class="steps-grid">
+        <div class="stepscount">
+          <h3><span class="b-title"><span class="b-count">1</span>Find Spotify Music</span></h3>
+          <p>Open the Spotify app or web player and find the track, album, or playlist you want to save.</p>
+        </div>
+        <div class="stepscount">
+          <h3><span class="b-title"><span class="b-count">2</span>Copy Music Link</span></h3>
+          <p>Click the three dots next to the song or playlist, select <strong>Share</strong>, and tap <strong>Copy Link</strong>.</p>
+        </div>
+        <div class="stepscount">
+          <h3><span class="b-title"><span class="b-count">3</span>Download MP3</span></h3>
+          <p>Paste the Spotify link in the field above and click <strong>Download</strong> to save your MP3 offline.</p>
+        </div>
+      </div>
+
+      <div class="faq-section">
+        <h2>Frequently Asked Questions</h2>
+        <div class="accordion">
+          <details class="card">
+            <summary class="card-header">Is Wolfie-SpotiDown free to use?</summary>
+            <div class="card-body">Yes. It is completely free, ad-free, and requires no account or Spotify Premium subscription.</div>
+          </details>
+          <details class="card">
+            <summary class="card-header">Why are some tracks unavailable?</summary>
+            <div class="card-body">We only match official audio releases. If an official version cannot be verified for a track, an error message will be displayed instead of downloading an unofficial copy.</div>
+          </details>
+          <details class="card">
+            <summary class="card-header">Do you store my downloaded files?</summary>
+            <div class="card-body">No. Temporary files are automatically deleted from the server after expiration.</div>
+          </details>
+        </div>
+        <p class="notice"><em>Notice: ⌬ Wolfie-SpotiDown ⌬ is not affiliated with Spotify AB.</em></p>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      © 2026 ⌬ Wolfie-SpotiDown ⌬ • Built by The_Flynner's
+    </div>
+  </footer>
+
+  <script src="/app.js" defer></script>
+</body>
+</html>

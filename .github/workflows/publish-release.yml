@@ -7,12 +7,13 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: 'Release tag to (re)publish, e.g. v1.0.2'
+        description: 'Release tag to (re)publish, e.g. v1.0.8'
         required: true
         type: string
 
 permissions:
   contents: write
+  packages: write
   id-token: write
 
 jobs:
@@ -47,16 +48,23 @@ jobs:
             exit 1
           fi
 
-      - name: Publish to npm with Provenance (Trusted Publisher)
+      - name: Publish to npmjs.org with Provenance (Trusted Publisher)
         env:
           PKG_NAME: ${{ steps.version.outputs.name }}
           VERSION: ${{ steps.version.outputs.version }}
         run: |
           if npm view "${PKG_NAME}@${VERSION}" version >/dev/null 2>&1; then
-            echo "${PKG_NAME}@${VERSION} is already published; skipping."
+            echo "${PKG_NAME}@${VERSION} is already published on npmjs.org; skipping."
           else
             npm publish --access public --provenance
           fi
+
+      - name: Publish to GitHub Packages
+        env:
+          NODE_AUTH_TOKEN: ${{ github.token }}
+        run: |
+          npm config set @the-flynners:registry https://npm.pkg.github.com
+          npm publish --registry=https://npm.pkg.github.com || echo "Already published or skipped on GitHub Packages."
 
       - name: Pack tarball & zip, then Create/Update GitHub Release
         env:

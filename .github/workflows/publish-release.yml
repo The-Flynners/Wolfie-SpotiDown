@@ -63,9 +63,10 @@ jobs:
         env:
           NODE_AUTH_TOKEN: ${{ github.token }}
         run: |
-          echo "@the-flynners:registry=https://npm.pkg.github.com" >> ~/.npmrc
-          echo "//npm.pkg.github.com/:_authToken=${NODE_AUTH_TOKEN}" >> ~/.npmrc
-          npm publish --registry=https://npm.pkg.github.com
+          echo "@the-flynners:registry=https://npm.pkg.github.com" > .npmrc.github
+          echo "//npm.pkg.github.com/:_authToken=${NODE_AUTH_TOKEN}" >> .npmrc.github
+          npm publish --registry=https://npm.pkg.github.com --userconfig=.npmrc.github
+          rm -f .npmrc.github
 
       - name: Pack tarball & zip, then Create/Update GitHub Release
         env:

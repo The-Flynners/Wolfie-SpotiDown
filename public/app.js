@@ -238,3 +238,13 @@ form.addEventListener('submit', async (e) => {
     setLoading(false);
   }
 });
+
+// Auto-close other FAQ items when one is opened
+document.querySelectorAll('.faq-section details.card').forEach((item) => {
+  item.addEventListener('toggle', () => {
+    if (!item.open) return;
+    document.querySelectorAll('.faq-section details.card').forEach((other) => {
+      if (other !== item) other.open = false;
+    });
+  });
+});

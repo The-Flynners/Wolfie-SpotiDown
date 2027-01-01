@@ -1,7 +1,7 @@
 {
   "name": "⌬ Wolfie-SpotiDown ⌬",
   "short_name": "Wolfie-SpotiDown",
-  "description": "Download your favorite Spotify songs, albums, and playlists as MP3.",
+  "description": "Download your favorite Spotify songs, albums, and playlists as M4A or MP3 320K.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

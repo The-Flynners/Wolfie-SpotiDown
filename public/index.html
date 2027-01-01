@@ -2,16 +2,21 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
+  <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%231DB954'/%3E%3Cpath d='M18 24c10-3 22-2 30 3M20 33c8-2 18-1 24 2M22 41c6-2 14-1 19 2' fill='none' stroke='%23fff' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5, shrink-to-fit=no" />
   <title>Spotify Downloader - ⌬ Wolfie-SpotiDown ⌬</title>
-  <meta name="description" content="Download Spotify songs, albums, and playlists to MP3 in seconds. Fast, clean, and ad-free." />
+  <meta name="description" content="Download Spotify songs, albums, and playlists to M4A or MP3 320K in seconds. Zero bloat, strict official matching, cover art embedding, and ad-free." />
   <meta name="theme-color" content="#1DB954" />
+  <meta property="og:title" content="Spotify Downloader - ⌬ Wolfie-SpotiDown ⌬" />
+  <meta property="og:site_name" content="Wolfie-SpotiDown" />
+  <meta property="og:description" content="Download Spotify songs, albums, and playlists to M4A or MP3 320K in seconds. Fast, clean, and ad-free." />
+  <meta property="og:type" content="website" />
   <link rel="manifest" href="/manifest.json" />
   <link rel="stylesheet" href="/style.css" />
 </head>
 <body>
-  <header>
+  <header class="head">
     <nav class="navbar">
       <div class="container">
         <a class="navbar-brand" href="/" aria-label="Wolfie-SpotiDown">
@@ -23,10 +28,11 @@
   </header>
 
   <main class="main">
-    <section class="container">
+    <!-- Hero & Input Section -->
+    <section class="container header">
       <div class="sphead">
         <h1 class="sphead-header">Spotify Downloader</h1>
-        <h2 class="sphead-h2">Spotify to MP3 Downloader - Free - All Devices</h2>
+        <h2 class="sphead-h2">Spotify to M4A / MP3 Downloader - Free - All Devices</h2>
 
         <div class="cndown">
           <!-- Error / status alert box -->
@@ -82,67 +88,181 @@
           </form>
         </div>
       </div>
+    </section>
 
-      <!-- Dynamic single track / album / playlist result container -->
-      <div id="download-section"></div>
+    <!-- Dynamic Result & 3 Steps Section -->
+    <section class="body-section">
+      <div class="container">
+        <!-- Dynamic single track / album / playlist result container -->
+        <div id="download-section"></div>
 
-      <hr class="divider" />
+        <hr class="divider" />
 
-      <div class="steps-grid">
-        <div class="stepscount">
-          <h3><span class="b-title"><span class="b-count">1</span>Find Spotify Music</span></h3>
-          <p>Open the Spotify app or web player and find the track, album, or playlist you want to save.</p>
-        </div>
-        <div class="stepscount">
-          <h3><span class="b-title"><span class="b-count">2</span>Copy Music Link</span></h3>
-          <p>Click the three dots next to the song or playlist, select <strong>Share</strong>, and tap <strong>Copy Link</strong>.</p>
-        </div>
-        <div class="stepscount">
-          <h3><span class="b-title"><span class="b-count">3</span>Download MP3</span></h3>
-          <p>Paste the Spotify link in the field above and click <strong>Download</strong> to save your audio offline.</p>
+        <div class="steps-grid">
+          <div class="stepscount">
+            <h3><span class="b-title"><span class="b-count">1</span>Find Spotify Music</span></h3>
+            <p>Open the Spotify app or web player and find the track, album, or playlist you want to save.</p>
+          </div>
+          <div class="stepscount">
+            <h3><span class="b-title"><span class="b-count">2</span>Copy Music Link</span></h3>
+            <p>Click the three dots next to the song or playlist, select <strong>Share</strong>, and tap <strong>Copy Link</strong>.</p>
+          </div>
+          <div class="stepscount">
+            <h3><span class="b-title"><span class="b-count">3</span>Download Audio</span></h3>
+            <p>Paste the Spotify link in the field above and click <strong>Download</strong> to save your M4A or MP3 offline.</p>
+          </div>
         </div>
       </div>
+    </section>
 
+    <!-- Content Guide & FAQ Section -->
+    <section class="container content-box">
+      <div class="info-block">
+        <h2 class="title">Download Spotify songs, playlists and albums with Wolfie-SpotiDown</h2>
+        <p>Looking for a clean way to enjoy your Spotify music offline, without ads, popups, or bloat? <strong>Wolfie-SpotiDown</strong> lets you quickly fetch and save your favorite tracks, albums, and playlists from Spotify with strict official audio matching and embedded cover art.</p>
+
+        <h2 class="title">What is Wolfie-SpotiDown?</h2>
+        <p><strong>Wolfie-SpotiDown</strong> is a zero-dependency Spotify audio downloader built for speed and accuracy. It resolves Spotify tracks, albums, and playlists into clean <strong>M4A</strong> (original audio stream) or <strong>MP3 320K</strong> files—no login, no Spotify Premium, and no annoying link redirects required.</p>
+
+        <h2 class="title">How to use Wolfie-SpotiDown?</h2>
+        <ol class="ol-decorated">
+          <li>Open the Spotify Web Player or App and search for the song, album, or playlist you want to download.</li>
+          <li>Copy the Spotify link. <em>(See more: <a href="#howto">How to get the Spotify link?</a>)</em></li>
+          <li>Paste the copied link into the input field at the top of this page.</li>
+          <li>Click <strong>Download</strong>, then choose <strong>M4A</strong>, <strong>MP3 320K</strong>, <strong>Cover [HD]</strong>, or bundle full playlists into a single <strong>ZIP</strong> file.</li>
+        </ol>
+
+        <h2 class="title">Why Use Wolfie-SpotiDown?</h2>
+        <p>Unlike bloated online converters filled with popups and fake download buttons, Wolfie-SpotiDown gives you a clean experience on both mobile browsers and desktop. Every downloaded file includes properly formatted metadata—title, artist, album, and high-resolution Spotify cover art.</p>
+
+        <h2 class="title">Best Features of Wolfie-SpotiDown</h2>
+        <p><strong>Quick and Easy:</strong> Copy the Spotify link, paste it into the field, and download in seconds.</p>
+        <p><strong>High-Quality Audio:</strong> Choose between original <strong>M4A</strong> (no lossy re-encoding) or <strong>MP3 320K</strong> for universal playback.</p>
+        <p><strong>Strict Official Matching:</strong> Verifies official releases by title, artist, and duration so you never get random covers or re-uploads.</p>
+        <p><strong>Ad-Free &amp; Private:</strong> Zero ads, zero tracking scripts, and temporary files are automatically wiped after 10 minutes.</p>
+
+        <h2 class="title">Benefits of Using Wolfie-SpotiDown</h2>
+        <ul class="clean-list">
+          <li><strong>Free and Accessible:</strong> No subscription fees or daily caps.</li>
+          <li><strong>No Premium Required:</strong> Works with links from both Free and Premium Spotify accounts.</li>
+          <li><strong>Batch Playlist ZIP:</strong> Grab individual tracks or download entire albums/playlists in one archive.</li>
+          <li><strong>Cross-Platform:</strong> Runs smoothly on Windows, Linux, macOS, Android, and iOS browsers.</li>
+        </ul>
+      </div>
+
+      <!-- How to Get Link (Images from /assets/) -->
       <div class="howto-section" id="howto">
-        <h2>How to get the Spotify Track, Album and Playlist Link?</h2>
-        <p><strong>On PC:</strong><br>
-          Go to Spotify, find the track or playlist you want to download, click the <strong>3 dots</strong> button, select <strong>Share</strong>, then click <strong>Copy Link</strong>.</p>
-        <div class="guide-gallery guide-pc">
-          <img src="/assets/copy-playlist-link.png" alt="Copy Spotify Playlist Link" loading="lazy" />
-          <img src="/assets/copy-song-link.png" alt="Copy Spotify Song Link" loading="lazy" />
+        <h2 class="title">How to get the Spotify Track, Album and Playlist Link?</h2>
+
+        <p><strong>On PC:</strong><br />
+          Go to <a href="https://open.spotify.com/" target="_blank" rel="noopener">Spotify</a>, find the playlist or song you wish to download, click on the <strong>"3 dots"</strong> button, then select <strong>"Share"</strong> and hit <strong>"Copy Link"</strong>.</p>
+        <div class="guide-pc-stack">
+          <img src="/assets/copy-playlist-link.png" width="570" height="522" class="img-post" title="Copy Spotify Playlist Link" alt="Copy Spotify Playlist Link" loading="lazy" />
+          <img src="/assets/copy-song-link.png" width="570" height="513" class="img-post" title="Copy Spotify Song Link" alt="Copy Spotify Song Link" loading="lazy" />
         </div>
 
-        <p><strong>On Phone (Android &amp; iOS):</strong><br>
-          Open the Spotify app, tap the <strong>3 dots</strong> icon, select <strong>Share</strong>, and tap <strong>Copy Link</strong>.</p>
-        <div class="guide-gallery">
-          <img src="/assets/copy-link-phone-1.png" alt="Tap on the 3 dots icon" loading="lazy" />
-          <img src="/assets/copy-link-phone-2.png" alt="Select Share" loading="lazy" />
-          <img src="/assets/copy-link-phone-3.png" alt="Tap on Copy Link" loading="lazy" />
+        <p><strong>On Phone (Android &amp; iOS):</strong><br />
+          Open the Spotify <a href="https://play.google.com/store/apps/details?id=com.spotify.music" target="_blank" rel="noopener">Android</a>/<a href="https://apps.apple.com/us/app/spotify-music-and-podcasts/id324684580" target="_blank" rel="noopener">iOS</a> App and find the track or playlist you want to download, tap on the <strong>"3 dots"</strong> icon, select <strong>"Share"</strong>, and then tap on <strong>"Copy Link"</strong>.</p>
+        <div class="image-container">
+          <img src="/assets/copy-link-phone-1.png" width="642" height="966" class="img-post" title="Tap on the 3 dots icon" alt="Tap on the 3 dots icon" loading="lazy" />
+          <img src="/assets/copy-link-phone-2.png" width="642" height="950" class="img-post" title="Select Share" alt="Select Share" loading="lazy" />
+          <img src="/assets/copy-link-phone-3.png" width="642" height="898" class="img-post" title="Tap on Copy Link" alt="Tap on Copy Link" loading="lazy" />
         </div>
       </div>
 
-      <div class="faq-section">
-        <h2>Frequently Asked Questions</h2>
+      <!-- Why List -->
+      <div class="why-section">
+        <h2 class="title">Why Wolfie-SpotiDown is the best Spotify Audio Downloader?</h2>
+        <ol class="ol-decorated">
+          <li><span>Simple, Fast &amp; Safe with zero bloat and zero ads.</span></li>
+          <li><span>Download Spotify songs in original <strong>M4A</strong> quality or <strong>MP3 320K</strong>.</span></li>
+          <li><span>Strict official audio matching with embedded Spotify cover art &amp; metadata.</span></li>
+          <li><span>Save tracks, albums, and playlists as individual files or a single ZIP archive.</span></li>
+          <li><span>No annoying link ads, popups, or login required.</span></li>
+        </ol>
+      </div>
+
+      <!-- FAQ Section -->
+      <div class="faq-section" id="faq" itemscope itemtype="https://schema.org/FAQPage">
+        <h2 class="title">Frequently Asked Questions</h2>
         <div class="accordion">
-          <details class="card">
-            <summary class="card-header">Is Wolfie-SpotiDown free to use?</summary>
-            <div class="card-body">Yes. It is completely free, ad-free, and requires no account or Spotify Premium subscription.</div>
+          <details class="card" itemscope itemprop="mainEntity" itemtype="https://schema.org/Question">
+            <summary class="card-header" itemprop="name">Is Wolfie-SpotiDown free to use?</summary>
+            <div class="card-body" itemscope itemprop="acceptedAnswer" itemtype="https://schema.org/Answer">
+              <span itemprop="text">Yes, Wolfie-SpotiDown is a free, ad-free tool that lets you download Spotify tracks, albums, and playlists in M4A or MP3 320K format.</span>
+            </div>
           </details>
-          <details class="card">
-            <summary class="card-header">Why are some tracks unavailable?</summary>
-            <div class="card-body">We only match official audio releases. If an official version cannot be verified for a track, an error message will be displayed instead of downloading an unofficial copy.</div>
+
+          <details class="card" itemscope itemprop="mainEntity" itemtype="https://schema.org/Question">
+            <summary class="card-header" itemprop="name">How to download playlists from Spotify?</summary>
+            <div class="card-body" itemscope itemprop="acceptedAnswer" itemtype="https://schema.org/Answer">
+              <span itemprop="text">Simply copy the playlist link from Spotify and paste it into the Wolfie-SpotiDown input field. Click <strong>Download</strong>, select the tracks you want, and save them individually or bundled as a ZIP file.</span>
+            </div>
           </details>
-          <details class="card">
-            <summary class="card-header">Do you store my downloaded files?</summary>
-            <div class="card-body">No. Temporary files are automatically deleted from the server after expiration.</div>
+
+          <details class="card" itemscope itemprop="mainEntity" itemtype="https://schema.org/Question">
+            <summary class="card-header" itemprop="name">Do I need to sign up to use Wolfie-SpotiDown?</summary>
+            <div class="card-body" itemscope itemprop="acceptedAnswer" itemtype="https://schema.org/Answer">
+              <span itemprop="text">No. Wolfie-SpotiDown works without creating an account, logging in, or linking your Spotify profile.</span>
+            </div>
+          </details>
+
+          <details class="card" itemscope itemprop="mainEntity" itemtype="https://schema.org/Question">
+            <summary class="card-header" itemprop="name">Is any additional software needed?</summary>
+            <div class="card-body" itemscope itemprop="acceptedAnswer" itemtype="https://schema.org/Answer">
+              <span itemprop="text">No extra browser extensions or desktop apps are needed for users—everything works directly in your browser.</span>
+            </div>
+          </details>
+
+          <details class="card" itemscope itemprop="mainEntity" itemtype="https://schema.org/Question">
+            <summary class="card-header" itemprop="name">Is converting Spotify songs to MP3 or M4A legal?</summary>
+            <div class="card-body" itemscope itemprop="acceptedAnswer" itemtype="https://schema.org/Answer">
+              <span itemprop="text">The legality depends on Spotify's terms of service and your local laws. Please use downloaded audio only for personal use and respect copyright rules in your area.</span>
+            </div>
+          </details>
+
+          <details class="card" open itemscope itemprop="mainEntity" itemtype="https://schema.org/Question">
+            <summary class="card-header" itemprop="name">What devices support Wolfie-SpotiDown?</summary>
+            <div class="card-body" itemscope itemprop="acceptedAnswer" itemtype="https://schema.org/Answer">
+              <span itemprop="text">Wolfie-SpotiDown works on any device with a modern web browser, including Windows PC, Linux, Mac, Android, and iOS.</span>
+            </div>
+          </details>
+
+          <details class="card" itemscope itemprop="mainEntity" itemtype="https://schema.org/Question">
+            <summary class="card-header" itemprop="name">Why does M4A sound cleaner than MP3?</summary>
+            <div class="card-body" itemscope itemprop="acceptedAnswer" itemtype="https://schema.org/Answer">
+              <span itemprop="text">M4A grabs the original audio stream directly without lossy re-encoding, keeping bass and highs cleaner while staying lightweight. MP3 (320K) is also available for maximum compatibility.</span>
+            </div>
+          </details>
+
+          <details class="card" itemscope itemprop="mainEntity" itemtype="https://schema.org/Question">
+            <summary class="card-header" itemprop="name">Do I need Spotify Premium to download songs?</summary>
+            <div class="card-body" itemscope itemprop="acceptedAnswer" itemtype="https://schema.org/Answer">
+              <span itemprop="text">No. Wolfie-SpotiDown works with links from both free and Premium Spotify accounts.</span>
+            </div>
+          </details>
+
+          <details class="card" itemscope itemprop="mainEntity" itemtype="https://schema.org/Question">
+            <summary class="card-header" itemprop="name">Does Wolfie-SpotiDown keep a copy of my downloaded files?</summary>
+            <div class="card-body" itemscope itemprop="acceptedAnswer" itemtype="https://schema.org/Answer">
+              <span itemprop="text">No. Temporary files are automatically purged from the server after 10 minutes.</span>
+            </div>
+          </details>
+
+          <details class="card" itemscope itemprop="mainEntity" itemtype="https://schema.org/Question">
+            <summary class="card-header" itemprop="name">Why are some tracks unavailable?</summary>
+            <div class="card-body" itemscope itemprop="acceptedAnswer" itemtype="https://schema.org/Answer">
+              <span itemprop="text">Wolfie-SpotiDown strictly verifies official audio releases. If no official version matches the track title, artist, and duration, it refuses to download unofficial covers or re-uploads.</span>
+            </div>
           </details>
         </div>
-        <p class="notice"><em>Notice: ⌬ Wolfie-SpotiDown ⌬ is not affiliated with Spotify AB.</em></p>
+
+        <p class="notice"><em>Notice: ⌬ Wolfie-SpotiDown ⌬ is not affiliated with Spotify AB. It does not host or store any copyrighted media permanently on its server; all temporary files expire automatically.</em></p>
       </div>
     </section>
   </main>
 
-  <footer>
+  <footer class="footer">
     <div class="container">
       © 2026 ⌬ Wolfie-SpotiDown ⌬ • Built by The_Flynner's
     </div>

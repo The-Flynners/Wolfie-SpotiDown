@@ -339,6 +339,65 @@ main.main {
   text-decoration: none;
 }
 
+.abutton.is-outline {
+  background: var(--surface);
+  color: var(--main-color);
+  border-color: var(--main-color);
+}
+
+.abutton.is-outline:hover:not(:disabled) {
+  background: #e5f7ec;
+  text-decoration: none;
+}
+
+/* Single Track Full Card (SpotiDown Style) */
+.track-result-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 24px 20px;
+}
+
+.track-result-cover {
+  width: 200px;
+  height: 200px;
+  border-radius: 18px;
+  object-fit: cover;
+  margin-bottom: 14px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.12);
+  background: #e9ecef;
+}
+
+.track-result-title {
+  margin: 0 0 4px;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.track-result-artist {
+  margin: 0 0 18px;
+  font-size: 15px;
+  color: var(--muted);
+}
+
+.track-actions-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+  max-width: 460px;
+}
+
+.track-actions-stack .abutton {
+  width: 100%;
+  padding: 12px 18px;
+  font-size: 15px;
+}
+
 /* Playlist / Album Header & Track Filter */
 .collection-header {
   display: flex;
@@ -483,15 +542,114 @@ main.main {
   line-height: 1.55;
 }
 
-/* FAQ Accordion */
-.faq-section {
-  margin-top: 36px;
+/* Content Box & Guide Sections */
+.content-box {
+  margin-top: 24px;
 }
 
+.info-block .title,
+.howto-section .title,
+.howto-section h2,
+.why-section .title,
+.why-section h2,
+.faq-section .title,
 .faq-section h2 {
   font-size: 20px;
   font-weight: 600;
+  margin: 26px 0 10px;
+}
+
+.info-block p,
+.howto-section p {
+  font-size: 14px;
+  line-height: 1.65;
+  color: var(--muted);
+  margin: 0 0 12px;
+}
+
+.clean-list {
+  padding-left: 20px;
   margin: 0 0 14px;
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--text);
+}
+
+/* Guide Screenshots */
+.guide-pc-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  max-width: 560px;
+  margin: 12px 0 20px;
+}
+
+.guide-pc-stack img,
+.guide-pc-stack .img-post {
+  width: 100%;
+  height: auto;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+}
+
+/* Match column widths to 642/966, 642/950 and 642/898 for equal heights */
+.image-container,
+.guide-gallery {
+  display: grid;
+  grid-template-columns: .6646fr .6758fr .7149fr;
+  gap: clamp(16px, 2.25vw, 30px);
+  align-items: start;
+  margin: 12px 0 20px;
+}
+
+.image-container .img-post,
+.guide-gallery img {
+  width: 100%;
+  height: auto;
+  min-width: 0;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+}
+
+/* Numbered Green Circle List (SpotiDown Style) */
+.ol-decorated {
+  list-style: none;
+  padding: 0;
+  margin: 12px 0 16px;
+  counter-reset: wolfie-counter;
+}
+
+.ol-decorated li {
+  counter-increment: wolfie-counter;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--text);
+}
+
+.ol-decorated li::before {
+  content: counter(wolfie-counter);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 1.5px solid var(--main-color);
+  color: var(--main-color);
+  font-size: 12px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+/* FAQ Accordion */
+.faq-section {
+  margin-top: 32px;
 }
 
 .accordion .card {
@@ -508,7 +666,9 @@ main.main {
   padding: 0;
 }
 
-.card-header summary {
+.card-header summary,
+summary.card-header {
+  display: block;
   padding: 0.85rem 1.15rem;
   font-weight: 600;
   font-size: 15px;
@@ -517,7 +677,8 @@ main.main {
   list-style: none;
 }
 
-.card-header summary::-webkit-details-marker {
+.card-header summary::-webkit-details-marker,
+summary.card-header::-webkit-details-marker {
   display: none;
 }
 
@@ -535,7 +696,8 @@ main.main {
 }
 
 /* Footer */
-footer {
+footer,
+footer.footer {
   background: var(--surface);
   border-top: 1px solid #ececec;
   padding: 20px 0;
@@ -577,82 +739,9 @@ footer {
   }
 }
 
-/* Single Track Full Card (SpotiDown Style) */
-.track-result-card {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  padding: 24px 20px;
-}
-
-.track-result-cover {
-  width: 200px;
-  height: 200px;
-  border-radius: 18px;
-  object-fit: cover;
-  margin-bottom: 14px;
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.12);
-  background: #e9ecef;
-}
-
-.track-result-title {
-  margin: 0 0 4px;
-  font-size: 20px;
-  font-weight: 700;
-}
-
-.track-result-artist {
-  margin: 0 0 18px;
-  font-size: 15px;
-  color: var(--muted);
-}
-
-.track-actions-stack {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  width: 100%;
-  max-width: 460px;
-}
-
-.track-actions-stack .abutton {
-  width: 100%;
-  padding: 12px 18px;
-  font-size: 15px;
-}
-
-.abutton.is-outline {
-  background: var(--surface);
-  color: var(--main-color);
-  border-color: var(--main-color);
-}
-
-.abutton.is-outline:hover:not(:disabled) {
-  background: #e5f7ec;
-  text-decoration: none;
-}
-
-/* Guide Screenshots Grid */
-.howto-section {
-  margin-top: 32px;
-}
-
-.howto-section h2 {
-  font-size: 20px;
-  font-weight: 600;
-  margin: 0 0 12px;
-}
-
-.howto-section p {
-  font-size: 14px;
-  color: var(--muted);
-  margin: 18px 0 10px;
-}
-
-.guide-gallery.guide-pc {
-  grid-template-columns: repeat(2, 1fr);
+@media (max-width: 640px) {
+  .image-container,
+  .guide-gallery {
+    grid-template-columns: 1fr;
+  }
 }

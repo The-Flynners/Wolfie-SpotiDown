@@ -576,3 +576,83 @@ footer {
     text-align: center;
   }
 }
+
+/* Single Track Full Card (SpotiDown Style) */
+.track-result-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 24px 20px;
+}
+
+.track-result-cover {
+  width: 200px;
+  height: 200px;
+  border-radius: 18px;
+  object-fit: cover;
+  margin-bottom: 14px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.12);
+  background: #e9ecef;
+}
+
+.track-result-title {
+  margin: 0 0 4px;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.track-result-artist {
+  margin: 0 0 18px;
+  font-size: 15px;
+  color: var(--muted);
+}
+
+.track-actions-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+  max-width: 460px;
+}
+
+.track-actions-stack .abutton {
+  width: 100%;
+  padding: 12px 18px;
+  font-size: 15px;
+}
+
+.abutton.is-outline {
+  background: var(--surface);
+  color: var(--main-color);
+  border-color: var(--main-color);
+}
+
+.abutton.is-outline:hover:not(:disabled) {
+  background: #e5f7ec;
+  text-decoration: none;
+}
+
+/* Guide Screenshots Grid */
+.howto-section {
+  margin-top: 32px;
+}
+
+.howto-section h2 {
+  font-size: 20px;
+  font-weight: 600;
+  margin: 0 0 12px;
+}
+
+.howto-section p {
+  font-size: 14px;
+  color: var(--muted);
+  margin: 18px 0 10px;
+}
+
+.guide-gallery.guide-pc {
+  grid-template-columns: repeat(2, 1fr);
+}

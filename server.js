@@ -17,6 +17,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PORT = Number(process.env.PORT || 3001);
 const HOST = process.env.HOST || '127.0.0.1';
 const PUBLIC_DIR = path.join(__dirname, 'public');
+const ASSETS_DIR = path.join(__dirname, 'assets');
 const TOKEN_TTL_MS = 10 * 60 * 1000;
 
 const MIME_TYPES = {
@@ -26,6 +27,8 @@ const MIME_TYPES = {
   '.json': 'application/json; charset=utf-8',
   '.svg': 'image/svg+xml',
   '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
   '.ico': 'image/x-icon'
 };
 
@@ -67,7 +70,7 @@ function readJsonBody(req) {
 }
 
 function sanitizeHeaderFilename(name) {
-  return String(name || 'track.mp3').replace(/[/\\?%*:|"<>]/g, '').trim() || 'track.mp3';
+  return String(name || 'track.m4a').replace(/[/\\?%*:|"<>]/g, '').trim() || 'track.m4a';
 }
 
 function registerDownloadToken(filePath, fileName, mimeType) {
@@ -93,11 +96,11 @@ function registerDownloadToken(filePath, fileName, mimeType) {
   };
 }
 
-function serveStatic(reqPath, res) {
-  const safePath = path.normalize(reqPath === '/' ? '/index.html' : reqPath).replace(/^(\.\.(\/|\\|$))+/, '');
-  const filePath = path.join(PUBLIC_DIR, safePath);
+function serveFromDir(baseDir, reqPath, res) {
+  const safePath = path.normalize(reqPath).replace(/^(\.\.(\/|\\|$))+/, '');
+  const filePath = path.join(baseDir, safePath);
 
-  if (!filePath.startsWith(PUBLIC_DIR) || !fs.existsSync(filePath) || fs.statSync(filePath).isDirectory()) {
+  if (!filePath.startsWith(baseDir) || !fs.existsSync(filePath) || fs.statSync(filePath).isDirectory()) {
     res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
     return res.end('Not found');
   }
@@ -127,21 +130,45 @@ const server = http.createServer(async (req, res) => {
     }
   }
 
-  // Single track MP3 download (strict official only)
+  // Proxy HD Cover Art download with proper filename header
+  if (req.method === 'GET' && reqUrl.pathname === '/api/cover') {
+    const coverUrl = reqUrl.searchParams.get('url')?.trim() || '';
+    const title = reqUrl.searchParams.get('title')?.trim() || 'cover';
+    if (!coverUrl || !/^https?:\/\//i.test(coverUrl)) {
+      return sendJson(res, 400, { error: 'Invalid cover URL.' });
+    }
+    try {
+      const imgRes = await fetch(coverUrl);
+      if (!imgRes.ok) return sendJson(res, 404, { error: 'Cover image not available.' });
+      const buffer = Buffer.from(await imgRes.arrayBuffer());
+      const fileName = sanitizeHeaderFilename(`Wolfie-SpotiDown - ${title}.jpg`);
+      const encodedName = encodeURIComponent(fileName);
+      res.writeHead(200, {
+        'Content-Type': imgRes.headers.get('content-type') || 'image/jpeg',
+        'Content-Length': buffer.length,
+        'Content-Disposition': `attachment; filename="${encodedName}"; filename*=UTF-8''${encodedName}`
+      });
+      return res.end(buffer);
+    } catch {
+      return sendJson(res, 500, { error: 'Failed to download cover image.' });
+    }
+  }
+
+  // Single track M4A / MP3 download (strict official only)
   if (req.method === 'POST' && reqUrl.pathname === '/api/download') {
     try {
       const { url, quality = '320K', format = 'm4a' } = await readJsonBody(req);
-if (!url) return sendJson(res, 400, { error: 'Track URL is required.' });
+      if (!url) return sendJson(res, 400, { error: 'Track URL is required.' });
 
-const result = await downloadSpotifyTrack(url, {
-  quality: String(quality),
-  format,
-  autoCleanupMs: TOKEN_TTL_MS
-});
+      const result = await downloadSpotifyTrack(url, {
+        quality: String(quality),
+        format: format === 'mp3' ? 'mp3' : 'm4a',
+        autoCleanupMs: TOKEN_TTL_MS
+      });
 
-const mimeType = result.ext === 'm4a' ? 'audio/mp4' : 'audio/mpeg';
-const downloadName = sanitizeHeaderFilename(result.fileName || `track.${result.ext || 'mp3'}`);
-return sendJson(res, 200, registerDownloadToken(result.filePath, downloadName, mimeType));
+      const mimeType = result.ext === 'm4a' ? 'audio/mp4' : 'audio/mpeg';
+      const downloadName = sanitizeHeaderFilename(result.fileName || `track.${result.ext || 'm4a'}`);
+      return sendJson(res, 200, registerDownloadToken(result.filePath, downloadName, mimeType));
     } catch (err) {
       const status = /not available/i.test(err.message) ? 404 : 500;
       return sendJson(res, status, {
@@ -150,10 +177,10 @@ return sendJson(res, 200, registerDownloadToken(result.filePath, downloadName, m
     }
   }
 
-  // Batch MP3 download bundled as a ZIP archive (up to 10 tracks)
+  // Batch audio download bundled as a ZIP archive (up to 10 tracks)
   if (req.method === 'POST' && reqUrl.pathname === '/api/batch') {
     try {
-      const { url, quality = '320K', format = 'm4a' } = await readJsonBody(req);
+      const { urls = [], quality = '320K', format = 'm4a' } = await readJsonBody(req);
       const cleanUrls = (Array.isArray(urls) ? urls : [])
         .map((u) => String(u || '').trim())
         .filter(Boolean)
@@ -167,6 +194,7 @@ return sendJson(res, 200, registerDownloadToken(result.filePath, downloadName, m
         concurrency: 2,
         maxItems: 10,
         quality: String(quality),
+        format: format === 'mp3' ? 'mp3' : 'm4a',
         autoCleanupMs: TOKEN_TTL_MS
       });
 
@@ -189,7 +217,7 @@ return sendJson(res, 200, registerDownloadToken(result.filePath, downloadName, m
     }
   }
 
-  // Stream prepared MP3 or ZIP file via token
+  // Stream prepared MP3, M4A, or ZIP file via token
   if (req.method === 'GET' && reqUrl.pathname.startsWith('/api/download/')) {
     const token = reqUrl.pathname.slice('/api/download/'.length).trim();
     const entry = downloadStore.get(token);
@@ -215,9 +243,15 @@ return sendJson(res, 200, registerDownloadToken(result.filePath, downloadName, m
     return;
   }
 
+  // Serve guide images from /assets
+  if (req.method === 'GET' && reqUrl.pathname.startsWith('/assets/')) {
+    return serveFromDir(ASSETS_DIR, reqUrl.pathname.slice('/assets/'.length), res);
+  }
+
   // Serve static frontend files from /public
   if (req.method === 'GET') {
-    return serveStatic(reqUrl.pathname, res);
+    const targetPath = reqUrl.pathname === '/' ? '/index.html' : reqUrl.pathname;
+    return serveFromDir(PUBLIC_DIR, targetPath, res);
   }
 
   sendJson(res, 404, { error: 'Endpoint not found.' });

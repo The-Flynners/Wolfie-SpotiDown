@@ -13,7 +13,11 @@ import {
   downloadAudio,
   downloadAudioBatch
 } from '../../Wolfie-ytdlpkit/src/wolfie-core.js';
-import { removeFileSafe, ensureDir, generateTimestampId } from '../../Wolfie-ytdlpkit/src/wolfie-utils.js';
+import {
+  removeFileSafe,
+  ensureDir,
+  generateTimestampId
+} from '../../Wolfie-ytdlpkit/src/wolfie-utils.js';
 import { getSpotifyInfo } from './spotify.js';
 import { matchStrictOfficial } from './matcher.js';
 
@@ -22,6 +26,54 @@ const DEFAULT_TEMP_DIR = path.join(os.tmpdir(), 'wolfie-spotidown');
 const DEFAULT_TTL_MS = 10 * 60 * 1000;
 
 export { removeFileSafe };
+
+/**
+ * Download Spotify cover art and embed it with ID3/MP4 tags via ffmpeg.
+ */
+async function embedCoverAndMetadata(filePath, track, ext) {
+  if (!track.cover) return filePath;
+
+  const tempDir = path.dirname(filePath);
+  const coverPath = path.join(tempDir, `cover_${generateTimestampId()}.jpg`);
+  const taggedPath = path.join(tempDir, `tagged_${generateTimestampId()}.${ext}`);
+
+  try {
+    const res = await fetch(track.cover);
+    if (!res.ok) return filePath;
+    const buffer = Buffer.from(await res.arrayBuffer());
+    fs.writeFileSync(coverPath, buffer);
+
+    const args = ['-y', '-i', filePath, '-i', coverPath, '-map', '0:a', '-map', '1:v', '-c', 'copy'];
+
+    if (ext === 'm4a') {
+      args.push('-disposition:v:0', 'attached_pic');
+    } else {
+      args.push(
+        '-id3v2_version', '3',
+        '-metadata:s:v', 'title=Album cover',
+        '-metadata:s:v', 'comment=Cover (front)'
+      );
+    }
+
+    args.push(
+      '-metadata', `title=${track.title || ''}`,
+      '-metadata', `artist=${track.artist || ''}`,
+      '-metadata', `album=${track.album || track.title || ''}`,
+      taggedPath
+    );
+
+    await execFileAsync('ffmpeg', args, { timeout: 60_000 });
+    if (fs.existsSync(taggedPath)) {
+      removeFileSafe(filePath);
+      return taggedPath;
+    }
+  } catch {
+    // Fallback to original file if embedding fails
+  } finally {
+    removeFileSafe(coverPath);
+  }
+  return filePath;
+}
 
 /**
  * Resolve a Spotify track URL to a strict official audio target URL.
@@ -45,9 +97,8 @@ export async function resolveOfficialTrack(spotifyUrl) {
 }
 
 /**
- * Download a single Spotify track as MP3 (strict official only).
- * @param {string} spotifyUrl
- * @param {object} options
+ * Download a single Spotify track as M4A or MP3 (strict official only).
+ * Embeds Spotify cover art and metadata, with Wolfie-SpotiDown watermark filename.
  */
 export async function downloadSpotifyTrack(
   spotifyUrl,
@@ -64,26 +115,32 @@ export async function downloadSpotifyTrack(
     format,
     outputDir: ensureDir(outputDir),
     autoCleanupMs,
-    embedMetadata: true
+    embedMetadata: false
   });
 
-  const ext = result.ext || format || 'mp3';
-  const cleanFileName = `${track.title} - ${track.artist}.${ext}`
+  const ext = result.ext || format || 'm4a';
+  const finalFilePath = await embedCoverAndMetadata(result.filePath, track, ext);
+
+  const cleanFileName = `Wolfie-SpotiDown - ${track.title} - ${track.artist}.${ext}`
     .replace(/[/\\?%*:|"<>]/g, '')
     .trim();
 
+  if (autoCleanupMs > 0 && finalFilePath !== result.filePath) {
+    setTimeout(() => removeFileSafe(finalFilePath), autoCleanupMs).unref();
+  }
+
   return {
     ...result,
+    filePath: finalFilePath,
     fileName: cleanFileName || result.fileName,
     title: track.title,
-    artist: track.artist
+    artist: track.artist,
+    ext
   };
 }
 
 /**
  * Download multiple Spotify tracks (strict official) and bundle them into a ZIP archive.
- * @param {string[]} spotifyUrls
- * @param {object} options
  */
 export async function downloadSpotifyBatch(
   spotifyUrls,
@@ -97,7 +154,9 @@ export async function downloadSpotifyBatch(
   } = {}
 ) {
   const targetDir = ensureDir(outputDir);
-  const uniqueUrls = [...new Set(spotifyUrls.map((u) => String(u || '').trim()).filter(Boolean))].slice(0, maxItems);
+  const uniqueUrls = [
+    ...new Set(spotifyUrls.map((u) => String(u || '').trim()).filter(Boolean))
+  ].slice(0, maxItems);
 
   const targets = [];
   const failed = [];
@@ -107,7 +166,7 @@ export async function downloadSpotifyBatch(
       const { track, targetUrl } = await resolveOfficialTrack(uniqueUrls[i]);
       targets.push({
         url: targetUrl,
-        title: `${track.artist} - ${track.title}`,
+        title: `Wolfie-SpotiDown - ${track.title} - ${track.artist}`,
         uploader: track.artist
       });
     } catch (err) {
@@ -127,13 +186,14 @@ export async function downloadSpotifyBatch(
     concurrency,
     maxItems,
     quality: String(quality),
+    format,
     outputDir: targetDir,
     autoCleanupMs
   });
 
   const allFailed = [...failed, ...dlFailed];
   if (!ready.length) {
-    throw new Error('Failed to prepare MP3 files for the selected tracks.');
+    throw new Error('Failed to prepare audio files for the selected tracks.');
   }
 
   const zipPath = path.join(targetDir, `Wolfie-SpotiDown_${generateTimestampId()}.zip`);
@@ -141,7 +201,6 @@ export async function downloadSpotifyBatch(
 
   await execFileAsync('zip', ['-j', zipPath, ...filePaths], { timeout: 120_000 });
 
-  // Clean up individual MP3 files after packing the ZIP
   for (const fp of filePaths) removeFileSafe(fp);
 
   if (autoCleanupMs > 0) {

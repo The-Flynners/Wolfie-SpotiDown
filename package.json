@@ -1,6 +1,6 @@
 {
   "name": "@the-flynners/wolfie-spotidown",
-  "version": "1.0.0",
+  "version": "1.0.2",
   "description": "Clean, ad-free Spotify music downloader web UI built by The_Flynner's.",
   "type": "module",
   "main": "server.js",

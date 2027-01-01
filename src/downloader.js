@@ -1,47 +1,61 @@
 /**
- * Wolfie-SpotiDown — Multifunctional Audio Downloader Engine
- * Reuses local Wolfie-ytdlpkit modules with zero extra npm dependencies.
+ * Wolfie-SpotiDown — Standalone Spotify Audio Downloader Engine
+ * Zero external npm dependencies.
  */
 
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
-import { execFile } from 'node:child_process';
-import { promisify } from 'node:util';
-import {
-  searchYouTube,
-  downloadAudio,
-  downloadAudioBatch
-} from '../../Wolfie-ytdlpkit/src/wolfie-core.js';
-import {
-  removeFileSafe,
-  ensureDir,
-  generateTimestampId
-} from '../../Wolfie-ytdlpkit/src/wolfie-utils.js';
 import { getSpotifyInfo } from './spotify.js';
 import { matchStrictOfficial } from './matcher.js';
+import {
+  SPOTIFY_TEMP_DIR,
+  SPOTIFY_TTL_MS,
+  runSpotifyYtDlp,
+  runSpotifyFfmpeg,
+  runSpotifyZip,
+  ensureSpotifyDir,
+  removeSpotifyFile,
+  generateSpotifyId,
+  sanitizeSpotifyFilename,
+  cleanupSpotifyExpiredFiles,
+  mapSpotifyConcurrency
+} from './wolfie-detect.js';
 
-const execFileAsync = promisify(execFile);
-const DEFAULT_TEMP_DIR = path.join(os.tmpdir(), 'wolfie-spotidown');
-const DEFAULT_TTL_MS = 10 * 60 * 1000;
+export { removeSpotifyFile };
 
-export { removeFileSafe };
+async function searchSpotifyCandidates(query, limit = 10, { localBinDir = null } = {}) {
+  const { stdout } = await runSpotifyYtDlp(
+    ['--flat-playlist', '--dump-json', '--no-warnings', `ytsearch${limit}:${query}`],
+    { timeout: 30_000, maxBuffer: 10 * 1024 * 1024, localBinDir }
+  );
 
-/**
- * Download Spotify cover art and embed it with ID3/MP4 tags via ffmpeg.
- */
-async function embedCoverAndMetadata(filePath, track, ext) {
+  return stdout
+    .trim()
+    .split('\n')
+    .filter(Boolean)
+    .map((line) => {
+      const item = JSON.parse(line);
+      return {
+        videoId: item.id,
+        url: item.webpage_url || item.url || `https://www.youtube.com/watch?v=${item.id}`,
+        title: item.title || 'Untitled',
+        durationSec: Number(item.duration || 0),
+        author: { name: item.uploader || item.channel || '' }
+      };
+    });
+}
+
+async function embedSpotifyCoverAndTags(filePath, track, ext, { localBinDir = null } = {}) {
   if (!track.cover) return filePath;
 
   const tempDir = path.dirname(filePath);
-  const coverPath = path.join(tempDir, `cover_${generateTimestampId()}.jpg`);
-  const taggedPath = path.join(tempDir, `tagged_${generateTimestampId()}.${ext}`);
+  const coverPath = path.join(tempDir, `cover_${generateSpotifyId()}.jpg`);
+  const taggedPath = path.join(tempDir, `tagged_${generateSpotifyId()}.${ext}`);
 
   try {
     const res = await fetch(track.cover);
     if (!res.ok) return filePath;
-    const buffer = Buffer.from(await res.arrayBuffer());
-    fs.writeFileSync(coverPath, buffer);
+    fs.writeFileSync(coverPath, Buffer.from(await res.arrayBuffer()));
 
     const args = ['-y', '-i', filePath, '-i', coverPath, '-map', '0:a', '-map', '1:v', '-c', 'copy'];
 
@@ -62,156 +76,144 @@ async function embedCoverAndMetadata(filePath, track, ext) {
       taggedPath
     );
 
-    await execFileAsync('ffmpeg', args, { timeout: 60_000 });
+    await runSpotifyFfmpeg(args, { timeout: 60_000, localBinDir });
     if (fs.existsSync(taggedPath)) {
-      removeFileSafe(filePath);
+      removeSpotifyFile(filePath);
       return taggedPath;
     }
   } catch {
-    // Fallback to original file if embedding fails
   } finally {
-    removeFileSafe(coverPath);
+    removeSpotifyFile(coverPath);
   }
   return filePath;
 }
 
-/**
- * Resolve a Spotify track URL to a strict official audio target URL.
- * @param {string} spotifyUrl
- */
-export async function resolveOfficialTrack(spotifyUrl) {
-  const track = await getSpotifyInfo(spotifyUrl);
+export async function resolveSpotifyOfficial(url, { localBinDir = null } = {}) {
+  const track = await getSpotifyInfo(url);
   if (track.type !== 'track') {
     throw new Error('Please provide a single Spotify track URL.');
   }
 
   const primaryArtist = String(track.artist || '').split(',')[0].trim();
   const query = `${track.title} ${primaryArtist} topic`.trim();
-  const candidates = await searchYouTube(query, 10);
+  const candidates = await searchSpotifyCandidates(query, 10, { localBinDir });
   const matched = matchStrictOfficial(track, candidates);
 
-  return {
-    track,
-    targetUrl: matched.url
-  };
+  return { track, targetUrl: matched.url };
 }
 
-/**
- * Download a single Spotify track as M4A or MP3 (strict official only).
- * Embeds Spotify cover art and metadata, with Wolfie-SpotiDown watermark filename.
- */
 export async function downloadSpotifyTrack(
-  spotifyUrl,
+  url,
   {
     quality = '320K',
     format = 'm4a',
-    outputDir = DEFAULT_TEMP_DIR,
-    autoCleanupMs = DEFAULT_TTL_MS
+    outputDir = SPOTIFY_TEMP_DIR,
+    autoCleanupMs = SPOTIFY_TTL_MS,
+    localBinDir = null
   } = {}
 ) {
-  const { track, targetUrl } = await resolveOfficialTrack(spotifyUrl);
-  const result = await downloadAudio(targetUrl, {
-    quality: String(quality),
-    format,
-    outputDir: ensureDir(outputDir),
-    autoCleanupMs,
-    embedMetadata: false
+  const targetDir = ensureSpotifyDir(outputDir);
+  if (autoCleanupMs > 0) cleanupSpotifyExpiredFiles(targetDir, autoCleanupMs);
+
+  const { track, targetUrl } = await resolveSpotifyOfficial(url, { localBinDir });
+  const ext = format === 'mp3' ? 'mp3' : 'm4a';
+  const rawFilePath = path.join(targetDir, `${generateSpotifyId()}.${ext}`);
+
+  const args = ['--no-playlist', '--no-warnings'];
+  if (ext === 'm4a') {
+    args.push('-f', 'ba[ext=m4a]/ba');
+  } else {
+    args.push('-x', '--audio-format', 'mp3', '--audio-quality', String(quality));
+  }
+  args.push('-o', rawFilePath, targetUrl);
+
+  await runSpotifyYtDlp(args, {
+    timeout: 180_000,
+    needFfmpeg: ext === 'mp3',
+    localBinDir
   });
 
-  const ext = result.ext || format || 'm4a';
-  const finalFilePath = await embedCoverAndMetadata(result.filePath, track, ext);
+  if (!fs.existsSync(rawFilePath)) {
+    throw new Error('yt-dlp failed to generate the audio file.');
+  }
 
-  const cleanFileName = `Wolfie-SpotiDown - ${track.title} - ${track.artist}.${ext}`
-    .replace(/[/\\?%*:|"<>]/g, '')
-    .trim();
+  const finalFilePath = await embedSpotifyCoverAndTags(rawFilePath, track, ext, { localBinDir });
+  const fileName = `${sanitizeSpotifyFilename(`Wolfie-SpotiDown - ${track.title} - ${track.artist}`)}.${ext}`;
 
-  if (autoCleanupMs > 0 && finalFilePath !== result.filePath) {
-    setTimeout(() => removeFileSafe(finalFilePath), autoCleanupMs).unref();
+  if (autoCleanupMs > 0) {
+    setTimeout(() => removeSpotifyFile(finalFilePath), autoCleanupMs).unref();
   }
 
   return {
-    ...result,
     filePath: finalFilePath,
-    fileName: cleanFileName || result.fileName,
+    fileName,
     title: track.title,
     artist: track.artist,
-    ext
+    cover: track.cover,
+    ext,
+    cleanup: () => removeSpotifyFile(finalFilePath)
   };
 }
 
-/**
- * Download multiple Spotify tracks (strict official) and bundle them into a ZIP archive.
- */
 export async function downloadSpotifyBatch(
-  spotifyUrls,
+  urls,
   {
     concurrency = 2,
     maxItems = 10,
     quality = '320K',
     format = 'm4a',
-    outputDir = DEFAULT_TEMP_DIR,
-    autoCleanupMs = DEFAULT_TTL_MS
+    outputDir = SPOTIFY_TEMP_DIR,
+    autoCleanupMs = SPOTIFY_TTL_MS,
+    localBinDir = null
   } = {}
 ) {
-  const targetDir = ensureDir(outputDir);
+  const targetDir = ensureSpotifyDir(outputDir);
+  if (autoCleanupMs > 0) cleanupSpotifyExpiredFiles(targetDir, autoCleanupMs);
+
   const uniqueUrls = [
-    ...new Set(spotifyUrls.map((u) => String(u || '').trim()).filter(Boolean))
+    ...new Set((Array.isArray(urls) ? urls : []).map((u) => String(u || '').trim()).filter(Boolean))
   ].slice(0, maxItems);
 
-  const targets = [];
   const failed = [];
-
-  for (let i = 0; i < uniqueUrls.length; i++) {
+  const results = await mapSpotifyConcurrency(uniqueUrls, concurrency, async (url, idx) => {
     try {
-      const { track, targetUrl } = await resolveOfficialTrack(uniqueUrls[i]);
-      targets.push({
-        url: targetUrl,
-        title: `Wolfie-SpotiDown - ${track.title} - ${track.artist}`,
-        uploader: track.artist
+      return await downloadSpotifyTrack(url, {
+        quality,
+        format,
+        outputDir: targetDir,
+        autoCleanupMs: 0,
+        localBinDir
       });
     } catch (err) {
       failed.push({
-        index: i + 1,
-        target: uniqueUrls[i],
-        error: err.message || 'Official audio version is not available for this track.'
+        index: idx + 1,
+        url,
+        error: err?.message || 'Official audio version is not available for this track.'
       });
+      return null;
     }
-  }
+  });
 
-  if (!targets.length) {
+  const ready = results.filter(Boolean);
+  if (!ready.length) {
     throw new Error('No official audio versions were found for the selected tracks.');
   }
 
-  const { ready, failed: dlFailed } = await downloadAudioBatch(targets, {
-    concurrency,
-    maxItems,
-    quality: String(quality),
-    format,
-    outputDir: targetDir,
-    autoCleanupMs
-  });
+  const zipPath = path.join(targetDir, `Wolfie-SpotiDown_${generateSpotifyId()}.zip`);
+  const filePaths = ready.map((r) => r.filePath).filter((p) => fs.existsSync(p));
 
-  const allFailed = [...failed, ...dlFailed];
-  if (!ready.length) {
-    throw new Error('Failed to prepare audio files for the selected tracks.');
-  }
-
-  const zipPath = path.join(targetDir, `Wolfie-SpotiDown_${generateTimestampId()}.zip`);
-  const filePaths = ready.map((item) => item.filePath).filter((p) => fs.existsSync(p));
-
-  await execFileAsync('zip', ['-j', zipPath, ...filePaths], { timeout: 120_000 });
-
-  for (const fp of filePaths) removeFileSafe(fp);
+  await runSpotifyZip(['-j', zipPath, ...filePaths], { timeout: 120_000, localBinDir });
+  for (const fp of filePaths) removeSpotifyFile(fp);
 
   if (autoCleanupMs > 0) {
-    setTimeout(() => removeFileSafe(zipPath), autoCleanupMs).unref();
+    setTimeout(() => removeSpotifyFile(zipPath), autoCleanupMs).unref();
   }
 
   return {
     zipPath,
     fileName: 'Wolfie-SpotiDown_Tracks.zip',
     count: ready.length,
-    failed: allFailed,
-    cleanup: () => removeFileSafe(zipPath)
+    failed,
+    cleanup: () => removeSpotifyFile(zipPath)
   };
 }

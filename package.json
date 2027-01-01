@@ -1,21 +1,43 @@
 {
   "name": "@the-flynners/wolfie-spotidown",
   "version": "2.0.0",
-  "description": "Clean, ad-free Spotify music downloader web UI built by The_Flynner's.",
+  "description": "Clean, ad-free Spotify music downloader web UI & library built by The_Flynner's.",
   "type": "module",
-  "main": "server.js",
-  "scripts": {
-    "start": "node server.js",
-    "dev": "node --watch server.js"
+  "main": "./src/index.js",
+  "exports": {
+    ".": "./src/index.js",
+    "./server": "./server.js"
   },
+  "files": [
+    "src",
+    "public",
+    "server.js",
+    "README.md",
+    "LICENSE"
+  ],
   "repository": {
     "type": "git",
     "url": "git+https://github.com/The-Flynners/Wolfie-SpotiDown.git"
   },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "keywords": [
+    "spotify",
+    "spotify-downloader",
+    "yt-dlp",
+    "m4a",
+    "mp3",
+    "baileys"
+  ],
   "author": "The_Flynner's (afh21-21)",
   "license": "MIT",
   "engines": {
-    "node": ">=20"
-  },
-  "dependencies": {}
+    "node": ">=20.0.0"
+  }
 }

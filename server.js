@@ -7,7 +7,7 @@ import { getSpotifyInfo } from './src/spotify.js';
 import {
   downloadSpotifyTrack,
   downloadSpotifyBatch,
-  removeFileSafe
+  removeSpotifyFile
 } from './src/downloader.js';
 
 // Keep running safely inside tmux even if SSH disconnects
@@ -40,7 +40,7 @@ setInterval(() => {
   const now = Date.now();
   for (const [token, entry] of downloadStore.entries()) {
     if (now >= entry.expiresAt) {
-      removeFileSafe(entry.filePath);
+      removeSpotifyFile(entry.filePath);
       downloadStore.delete(token);
     }
   }
@@ -227,7 +227,7 @@ const server = http.createServer(async (req, res) => {
     }
 
     if (Date.now() >= entry.expiresAt || !fs.existsSync(entry.filePath)) {
-      removeFileSafe(entry.filePath);
+      removeSpotifyFile(entry.filePath);
       downloadStore.delete(token);
       return sendJson(res, 410, { error: 'Download link has expired.' });
     }

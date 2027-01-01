@@ -2,6 +2,18 @@
 
 All notable changes to **Wolfie-SpotiDown** are documented in this file.
 
+## [2.4.2] - 2027-01-01
+### Added
+- Standalone `src/spotify-env.js` module for cross-platform binary detection (`yt-dlp`, `ffmpeg`, `zip`), safe `execFile` execution, automatic TTL cleanup, and batch concurrency (`147218f`).
+- Public library entrypoint `src/index.js` exporting Spotify-scoped APIs (`getSpotifyInfo`, `downloadSpotifyTrack`, `downloadSpotifyBatch`, `removeSpotifyFile`, `detectSpotifyBinaries`, `requireSpotifyBinaries`, etc.) for direct Node.js and Baileys integration without starting `server.js` (`147218f`).
+- Added `CONTRIBUTING.md` and `SECURITY.md` guidelines (`e67bbda`, `ac41ee0`).
+
+### Changed
+- Removed relative imports to external `Wolfie-ytdlpkit` directory so `@the-flynners/wolfie-spotidown` works independently inside `node_modules` with zero runtime dependencies (`147218f`).
+- Updated `downloadSpotifyBatch` to process tracks concurrently using `mapSpotifyConcurrency` and pack archives via `runSpotifyZip` (`147218f`).
+- Updated `server.js` to use `removeSpotifyFile` for temporary file cleanup (`147218f`).
+- Bumped release version to `2.4.2`.
+
 ## [2.0.0] - 2027-01-01
 ### Changed
 - Bumped package version to `2.0.0` (`31c09e3`).
